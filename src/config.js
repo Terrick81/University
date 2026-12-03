@@ -38,6 +38,31 @@ export const CAMERAS = Object.freeze({
 });
 
 export const GRAPHICS = Object.freeze({
-  maxPixelRatio: 2,
-  exposure: 1.1
+  maxPixelRatio: 1.5,
+  exposure: 1.0,
+
+  environmentIntensity: 0.35,
+
+  textureAnisotropy: 1,
+
+  postprocessing: true,
+  smaa: true,
+
+  gtao: Object.freeze({
+    enabled: true,
+
+    // Радиус в единицах сцены: в нашем проекте — метрах.
+    radius: 1,
+
+    // Не даём AO превращать весь интерьер в тёмную пещеру.
+    blendIntensity: 0.85,
+
+    samples: 4,
+
+    // Параметр screen-space алгоритма, не толщина стен.
+    thickness: 1,
+
+    distanceExponent: 2,
+    distanceFallOff: 1
+  })
 });
