@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Актовый зал — камеры и рассадка</title>
+  <title>Актовый зал — рассадка</title>
   <link rel="stylesheet" href="./styles.css">
-
   <script type="importmap">
     {
       "imports": {
@@ -23,19 +22,16 @@
     <button id="enter" type="button">Войти / продолжить</button>
     <button id="place" type="button">Камера · C</button>
     <button id="openTablet" type="button">Планшет · T</button>
-    <button id="openLayout" type="button" disabled>
-      Схема / рассадка · M
-    </button>
+    <button id="openLayout" type="button" disabled>Схема / рассадка · M</button>
     <button id="reset" type="button">Ко входу</button>
   </div>
 
   <div id="height">Загрузка…</div>
   <div id="crosshair"></div>
   <div id="toast" role="status"></div>
-
   <div id="help">
     WASD — движение · Мышь — обзор · Shift — быстрее ·
-    C — камера · T — планшет · M — схема · Esc — курсор / выход
+    C — камера · T — планшет · M — схема · Esc — выход
   </div>
 
   <section id="tablet" hidden>
@@ -66,19 +62,17 @@
     window.addEventListener('error', event => {
       if (event.error) showError(event.error);
     });
-
     window.addEventListener('unhandledrejection', event => {
       showError(event.reason);
     });
 
     try {
-      await import('./src/main.js?layout-fix=4');
-
-      // Не позволяем старому main.js молча оставить кнопки отключёнными.
+      await import('./src/editor/game-editor.js?game-ui=1');
+      await import('./src/main.js?game-ui=1');
       if (document.querySelector('#openLayout').disabled) {
         throw new Error(
-          'Загруженный src/main.js не подключил редактор. ' +
-          'Проверь, что заменён именно src/main.js, а не main.js в корне.'
+          'src/main.js не подключил редактор. Нужна версия с Seating, ' +
+          'LayoutEditor и обработчиками кнопок openLayout/openLayoutTablet.'
         );
       }
     } catch (error) {

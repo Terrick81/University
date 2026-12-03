@@ -1,0 +1,210 @@
+#layoutEditor.game-editor {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  display: block;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  pointer-events: none;
+  z-index: 25;
+  font: 13px system-ui, sans-serif;
+}
+
+#layoutEditor.game-editor[hidden] {
+  display: none;
+}
+
+.game-editor > section {
+  position: absolute;
+  pointer-events: auto;
+  color: #e6edf5;
+  background: rgba(15, 23, 34, 0.95);
+  border: 1px solid #405064;
+  box-shadow: 0 8px 26px #0005;
+  border-radius: 12px;
+  padding: 10px;
+}
+
+#layoutEditor .ge-top {
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ge-top > strong {
+  margin-right: auto;
+  letter-spacing: 1.2px;
+  color: #b7d9ed;
+}
+
+#layoutEditor .ge-tools {
+  top: 86px;
+  left: 12px;
+  right: 290px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#layoutEditor .ge-inspector {
+  top: 86px;
+  right: 12px;
+  width: 262px;
+  max-height: calc(100vh - 260px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ge-inspector > strong,
+.ge-catalog > strong {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: #91a5bd;
+}
+
+#layoutEditor .ge-catalog {
+  bottom: 82px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#layoutEditor button {
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  border: 1px solid #46566b;
+  background: #233144;
+  color: #e6edf5;
+  cursor: pointer;
+  font: inherit;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+#layoutEditor button:hover {
+  background: #344b63;
+  border-color: #9dc9dd;
+}
+
+#layoutEditor button:focus-visible,
+.ge-crowd:focus-visible {
+  outline: 2px solid #75dfc5;
+  outline-offset: 3px;
+}
+
+#layoutEditor .ge-object {
+  width: 170px;
+  min-height: 74px;
+  text-align: center;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+#layoutEditor .ge-object.active {
+  color: #ddfff5;
+  border-color: #69dbb8;
+  background: #214e46;
+  box-shadow: inset 0 0 0 1px #69dbb8;
+}
+
+#layoutEditor .ge-footer {
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  padding: 8px 12px;
+  pointer-events: none;
+}
+
+#layoutEditor .ge-footer p {
+  margin: 0 0 3px;
+}
+
+#layoutEditor .ge-footer small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+#layoutEditor input,
+#layoutEditor select {
+  padding: 8px;
+  font-size: 14px;
+  border: 1px solid #46566b;
+  border-radius: 6px;
+  background: #101923;
+  color: #eef5ff;
+}
+
+.ge-crowd {
+  position: fixed;
+  right: 16px;
+  bottom: 90px;
+  z-index: 28;
+  padding: 11px 16px;
+  border: 1px solid #6b8a9d;
+  border-radius: 9px;
+  background: #1c3041;
+  color: #eaf5ff;
+  cursor: pointer;
+}
+
+.ge-crowd[aria-pressed="true"] {
+  background: #24574c;
+  border-color: #69dbb8;
+}
+
+body:has(#tablet:not([hidden])) .ge-crowd {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  #layoutEditor .ge-top {
+    gap: 5px;
+    padding: 7px;
+  }
+  .ge-top > strong {
+    display: none;
+  }
+  #layoutEditor .ge-inspector {
+    width: 190px;
+    top: 140px;
+    max-height: calc(100vh - 330px);
+  }
+  #layoutEditor .ge-tools {
+    top: 78px;
+    right: 12px;
+  }
+  #layoutEditor .ge-catalog {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    bottom: 105px;
+    justify-content: center;
+  }
+  .ge-catalog > strong {
+    display: none;
+  }
+  #layoutEditor .ge-object {
+    width: 145px;
+    min-height: 56px;
+  }
+  .ge-crowd {
+    bottom: 200px;
+    left: 12px;
+    right: auto;
+  }
+}
