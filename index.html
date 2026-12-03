@@ -3,31 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>Концертный зал</title>
+  <title>Актовый зал — камеры и рассадка</title>
   <link rel="stylesheet" href="./styles.css">
 
-<script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
     }
-  }
-</script>
+  </script>
 </head>
-
 <body>
   <canvas id="scene"></canvas>
 
   <div id="toolbar">
-    <strong id="brand">CONCERT HALL / CAMERA ROOM</strong>
-
-    <button id="enter">Войти / продолжить</button>
-    <button id="place">Камера · C</button>
-    <button id="openTablet">Планшет · T</button>
-    <button id="openLayout" type="button" disabled>Схема / рассадка · M</button>
-    <button id="reset">Ко входу</button>
+    <strong id="brand">АКТОВЫЙ ЗАЛ</strong>
+    <button id="enter" type="button">Войти / продолжить</button>
+    <button id="place" type="button">Камера · C</button>
+    <button id="openTablet" type="button">Планшет · T</button>
+    <button id="openLayout" type="button" disabled>
+      Схема / рассадка · M
+    </button>
+    <button id="reset" type="button">Ко входу</button>
   </div>
 
   <div id="height">Загрузка…</div>
@@ -36,17 +35,18 @@
 
   <div id="help">
     WASD — движение · Мышь — обзор · Shift — быстрее ·
-    C — камера · T — планшет · M — схема / рассадка · Esc — курсор
+    C — камера · T — планшет · M — схема · Esc — курсор / выход
   </div>
 
   <section id="tablet" hidden>
     <header id="tabletHeader">
       <strong>ПЛАНШЕТ / LIVE VIEW</strong>
       <span id="count"></span>
-      <button id="openLayoutTablet" type="button" disabled>Схема / рассадка · M</button>
-      <button id="closeTablet">Закрыть · T</button>
+      <button id="openLayoutTablet" type="button" disabled>
+        Схема / рассадка · M
+      </button>
+      <button id="closeTablet" type="button">Закрыть · T</button>
     </header>
-
     <div id="grid"></div>
   </section>
 
@@ -54,20 +54,36 @@
     <div id="errorText"></div>
   </div>
 
-  <!-- Ошибки загрузки модулей тоже показываются на странице. -->
   <script type="module">
-    import('./src/main.js?layout-entry=3').catch(error => {
+    function showError(error) {
       console.error(error);
-
       document.querySelector('#error').hidden = false;
-
       document.querySelector('#errorText').textContent =
-        'Не удалось запустить проект.\n\n' +
-        'Проверь структуру папок, интернет и запуск через ' +
-        'http://localhost:8000.\n\n' +
-        'Ошибка:\n' +
-        (error?.message ?? String(error));
+        'Ошибка приложения.\n\n' +
+        (error?.stack || error?.message || String(error));
+    }
+
+    window.addEventListener('error', event => {
+      if (event.error) showError(event.error);
     });
+
+    window.addEventListener('unhandledrejection', event => {
+      showError(event.reason);
+    });
+
+    try {
+      await import('./src/main.js?layout-fix=4');
+
+      // Не позволяем старому main.js молча оставить кнопки отключёнными.
+      if (document.querySelector('#openLayout').disabled) {
+        throw new Error(
+          'Загруженный src/main.js не подключил редактор. ' +
+          'Проверь, что заменён именно src/main.js, а не main.js в корне.'
+        );
+      }
+    } catch (error) {
+      showError(error);
+    }
   </script>
 </body>
 </html>

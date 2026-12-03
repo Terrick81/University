@@ -8,24 +8,44 @@ import { PlayerController } from './player/player.js';
 import { StudioCameras } from './cameras/studio-cameras.js';
 import { Hud } from './ui/hud.js';
 import { Tablet, addOptics } from './ui/tablet.js';
-import { LayoutStorage } from './storage/layout-storage.js';
+import { LayoutStorage } from './storage/layout-storage.js?layout-fix=4';
+import { Seating } from './editor/seating.js';
+import { LayoutEditor } from './editor/layout-editor.js';
+
+function required(selector) {
+  const element = document.querySelector(selector);
+  if (!element) throw new Error(`Не найден элемент ${selector}`);
+  return element;
+}
 
 const css = document.createElement('link');
 css.rel = 'stylesheet';
 css.href = new URL('./ui/camera-studio.css', import.meta.url).href;
 document.head.append(css);
 
-const canvas = document.querySelector('#scene');
+const canvas = required('#scene');
 const environment = createConcertHall();
 const graphics = new StudioRenderer(canvas, GRAPHICS);
 const input = new InputController(canvas);
 const navigation = new Navigation(environment);
-const player = new PlayerController(navigation, PLAYER, environment.spawn);
-const cameras = new StudioCameras(environment.scene, navigation, CAMERAS);
+const player = new PlayerController(
+  navigation, PLAYER, environment.spawn
+);
+const cameras = new StudioCameras(
+  environment.scene, navigation, CAMERAS
+);
+
 navigation.addObstacleProvider(() => cameras.getObstacles());
+
 const hud = new Hud();
 const tablet = new Tablet(cameras, CAMERAS);
-const storage = new LayoutStorage(cameras, message => hud.notify(message));
+const seating = new Seating(environment.scene, navigation, graphics);
+const storage = new LayoutStorage(
+  cameras,
+  message => hud.notify(message),
+  seating
+);
+
 const state = { mode: 'walk', cameraId: null };
 const arrows = new Set();
 let tabletFrameTime = -Infinity;
@@ -35,58 +55,133 @@ panel.id = 'cameraControls';
 panel.hidden = true;
 document.body.append(panel);
 
-function clearInput() { input.clear(); arrows.clear(); }
+const editor = new LayoutEditor({
+  environment,
+  graphics,
+  seating,
+  storage,
+  notify: message => hud.notify(message),
+  exit: () => showTablet(false)
+});
+
+function clearInput() {
+  input.clear();
+  arrows.clear();
+}
+
 function refreshUI() {
   const controlled = state.mode === 'camera';
+  const layout = state.mode === 'layout';
+  const tabletOpen = state.mode === 'tablet';
+
   document.body.classList.toggle('camera-driving', controlled);
-  hud.setTabletOpen(state.mode === 'tablet');
-  hud.setCrosshair(state.mode !== 'tablet' && input.locked);
+  document.body.classList.toggle('layout-editing', layout);
+
+  hud.setTabletOpen(tabletOpen || layout);
+  hud.setCrosshair(
+    (state.mode === 'walk' || controlled) && input.locked
+  );
+
   panel.hidden = !controlled || input.locked;
-  document.querySelector('#enter').textContent = controlled ? 'Управлять камерой' : 'Войти / продолжить';
+  required('#enter').textContent = controlled
+    ? 'Управлять камерой'
+    : 'Войти / продолжить';
 }
+
 function showTablet(open) {
+  if (editor.active) editor.close();
+
   storage.flush();
   clearInput();
   state.mode = open ? 'tablet' : 'walk';
   state.cameraId = null;
+
   input.release();
   tablet.setOpen(open);
   tabletFrameTime = -Infinity;
+  graphics.invalidateShadows();
   refreshUI();
 }
+
+function openEditor() {
+  if (editor.active) return;
+
+  const source = state.mode === 'camera'
+    ? (cameras.get(state.cameraId)?.camera ?? player.camera)
+    : player.camera;
+
+  document.activeElement?.blur();
+  clearInput();
+  input.release();
+  tablet.setOpen(false);
+
+  state.mode = 'layout';
+  state.cameraId = null;
+
+  try {
+    editor.open(source);
+    refreshUI();
+    hud.notify('Схема: выбери предмет и нажми «Поставить предмет».');
+  } catch (error) {
+    if (editor.active) editor.close();
+    state.mode = 'walk';
+    refreshUI();
+    throw error;
+  }
+}
+
 function capture() {
+  if (state.mode !== 'walk' && state.mode !== 'camera') return;
   document.activeElement?.blur();
   input.capture();
 }
+
 function enterCamera(id) {
-  if (!cameras.get(id)) return;
+  const item = cameras.get(id);
+  if (!item) return;
+  if (editor.active) editor.close();
+
   clearInput();
   state.mode = 'camera';
   state.cameraId = id;
   tablet.setOpen(false);
   panel.replaceChildren();
+
   const title = document.createElement('strong');
   title.textContent = `CAM ${id} · 16:9 · сенсор 36 мм`;
   panel.append(title);
   addOptics(panel, cameras, id);
+
   const note = document.createElement('small');
-  note.textContent = 'WASD — движение · мышь — обзор · ↑/↓ — высота штатива · Shift — быстрее. Esc освобождает курсор или возвращает к планшету. T — планшет. Выдержка 1/50 с; диафрагма влияет на яркость, без размытия фона.';
+  note.textContent =
+    'WASD — движение · мышь — обзор · ↑/↓ — высота · ' +
+    'Shift — быстрее · Esc — настройки · T — планшет · M — схема.';
+
   const resume = document.createElement('button');
+  resume.type = 'button';
   resume.textContent = 'Продолжить управление';
   resume.onclick = capture;
+
   const back = document.createElement('button');
+  back.type = 'button';
   back.textContent = 'К планшету';
   back.onclick = () => showTablet(true);
-  panel.append(note, resume, back);
+
+  const scheme = document.createElement('button');
+  scheme.type = 'button';
+  scheme.textContent = 'Схема / рассадка · M';
+  scheme.onclick = openEditor;
+
+  panel.append(note, resume, back, scheme);
   refreshUI();
   capture();
-  hud.notify('WASD + мышь · ↑/↓ — высота · T — планшет · Esc — курсор');
 }
+
 function placeCamera() {
   if (state.mode !== 'walk') return;
-  const result = cameras.place(player.getPose());
-  hud.notify(result.message);
+  hud.notify(cameras.place(player.getPose()).message);
 }
+
 hud.bind({
   enter: capture,
   placeCamera,
@@ -98,66 +193,135 @@ hud.bind({
     hud.notify('Ты возвращён ко входу.');
   }
 });
+
 tablet.bindClose(() => showTablet(false));
 tablet.bindActions({
   enter: enterCamera,
   exportLayout: () => storage.exportFile(),
   importLayout: async file => {
-    if (!window.confirm('Заменить текущую расстановку содержимым JSON? При необходимости сначала экспортируй её.')) return;
+    if (!window.confirm(
+      'Заменить камеры и рассадку содержимым JSON? ' +
+      'При необходимости сначала экспортируй текущую расстановку.'
+    )) return;
+
     try {
       await storage.importFile(file);
       tabletFrameTime = -Infinity;
-    } catch (error) { hud.notify(`Импорт не выполнен: ${error.message}`); }
+      graphics.invalidateShadows();
+    } catch (error) {
+      hud.notify(`Импорт не выполнен: ${error.message}`);
+    }
   }
 });
+
 input.on('tablet', () => showTablet(state.mode !== 'tablet'));
 input.on('escape', () => {
-  if (state.mode === 'tablet') showTablet(false);
-  else if (state.mode === 'camera') { input.release(); clearInput(); storage.flush(); refreshUI(); }
+  if (state.mode === 'layout' || state.mode === 'tablet') {
+    showTablet(false);
+  } else if (state.mode === 'camera') {
+    input.release();
+    clearInput();
+    storage.flush();
+    refreshUI();
+  }
 });
 input.on('placeCamera', placeCamera);
-input.on('lockchange', () => { arrows.clear(); storage.flush(); refreshUI(); });
+input.on('lockchange', () => {
+  arrows.clear();
+  storage.flush();
+  refreshUI();
+});
 input.on('error', message => hud.notify(message));
 
+function editingField(target) {
+  return target instanceof Element && Boolean(target.closest(
+    'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
+  ));
+}
+
 document.addEventListener('keydown', event => {
+  if (editingField(event.target)) return;
+
+  if (
+    event.code === 'KeyM' && !event.repeat &&
+    !event.ctrlKey && !event.metaKey && !event.altKey
+  ) {
+    event.preventDefault();
+    if (editor.active) showTablet(false);
+    else openEditor();
+    return;
+  }
+
   if (state.mode !== 'camera' || !input.locked) return;
   if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
     event.preventDefault();
     arrows.add(event.code);
   }
 });
-document.addEventListener('keyup', event => arrows.delete(event.code));
-window.addEventListener('blur', () => { arrows.clear(); storage.flush(); });
-document.addEventListener('visibilitychange', () => arrows.clear());
+
+document.addEventListener('keyup', event => {
+  arrows.delete(event.code);
+});
+window.addEventListener('blur', () => {
+  arrows.clear();
+  storage.flush();
+});
+document.addEventListener('visibilitychange', () => {
+  arrows.clear();
+});
+
 cameras.onStructureChange(() => {
   graphics.invalidateShadows();
   tabletFrameTime = -Infinity;
 });
 
 function resize() {
-  graphics.resize(window.innerWidth, window.innerHeight);
-  player.resize(window.innerWidth, window.innerHeight);
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  graphics.resize(width, height);
+  player.resize(width, height);
   tabletFrameTime = -Infinity;
 }
+
 window.addEventListener('resize', resize);
 resize();
 storage.load();
 graphics.invalidateShadows();
 refreshUI();
+
+// Подключаем именно существующие кнопки из index.html.
+for (const selector of ['#openLayout', '#openLayoutTablet']) {
+  const button = required(selector);
+  button.onclick = openEditor;
+  button.disabled = false;
+}
+
 const clock = new THREE.Clock();
 
 function frame(now) {
-  requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.05);
   const controls = input.readFrame();
+
   player.update(dt, controls, state.mode === 'walk' && input.locked);
   hud.updateHeight(player.getPose().feetY);
-  if (state.mode === 'camera') {
+
+  if (state.mode === 'layout') {
+    editor.render(dt);
+  } else if (state.mode === 'camera') {
     const item = cameras.get(state.cameraId);
-    if (!item) { showTablet(true); return; }
-    if (input.locked) cameras.updateControlled(state.cameraId, dt, controls,
-      Number(arrows.has('ArrowUp')) - Number(arrows.has('ArrowDown')));
-    graphics.renderControlled(environment.scene, item, cameras);
+    if (!item) {
+      showTablet(true);
+    } else {
+      if (input.locked) {
+        cameras.updateControlled(
+          state.cameraId,
+          dt,
+          controls,
+          Number(arrows.has('ArrowUp')) - Number(arrows.has('ArrowDown'))
+        );
+      }
+      graphics.renderControlled(environment.scene, item, cameras);
+    }
   } else if (state.mode === 'tablet') {
     if (now - tabletFrameTime >= 1000 / 15) {
       graphics.renderTablet(environment.scene, tablet.getViews(), cameras);
@@ -166,5 +330,9 @@ function frame(now) {
   } else {
     graphics.renderMain(environment.scene, player.camera);
   }
+
+  requestAnimationFrame(frame);
 }
+
 requestAnimationFrame(frame);
+console.info('[University layout-fix=4] Редактор подключён. M — схема.');
