@@ -26,6 +26,7 @@
     <button id="enter">Войти / продолжить</button>
     <button id="place">Камера · C</button>
     <button id="openTablet">Планшет · T</button>
+    <button id="openLayout" type="button" disabled>Схема / рассадка · M</button>
     <button id="reset">Ко входу</button>
   </div>
 
@@ -35,13 +36,14 @@
 
   <div id="help">
     WASD — движение · Мышь — обзор · Shift — быстрее ·
-    C — камера · T — планшет · Esc — курсор
+    C — камера · T — планшет · M — схема / рассадка · Esc — курсор
   </div>
 
   <section id="tablet" hidden>
     <header id="tabletHeader">
       <strong>ПЛАНШЕТ / LIVE VIEW</strong>
       <span id="count"></span>
+      <button id="openLayoutTablet" type="button" disabled>Схема / рассадка · M</button>
       <button id="closeTablet">Закрыть · T</button>
     </header>
 
@@ -54,7 +56,7 @@
 
   <!-- Ошибки загрузки модулей тоже показываются на странице. -->
   <script type="module">
-    import('./src/main.js').catch(error => {
+    import('./src/main.js?layout-entry=2').catch(error => {
       console.error(error);
 
       document.querySelector('#error').hidden = false;
