@@ -1,0 +1,57 @@
+/* Loaded by main.js after the original styles.css. */
+#grid {
+  overflow: auto;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+}
+#grid .card { min-height: auto; align-self: start; }
+#grid .preview {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+#grid .preview:hover { background: #ffffff08; }
+#grid .preview::after { pointer-events: none; }
+#grid .settings label, #cameraControls label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+#grid .settings input, #cameraControls input {
+  width: 105px;
+  min-width: 0;
+  padding: 6px;
+  background: #0c1823;
+  color: #edf4fa;
+  border: 1px solid #536a7c;
+  border-radius: 5px;
+}
+#cameraControls {
+  position: fixed;
+  z-index: 20;
+  right: 16px;
+  bottom: 16px;
+  width: min(320px, calc(100vw - 32px));
+  display: grid;
+  gap: 9px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #142333f2;
+  border: 1px solid #536a7c;
+}
+#cameraControls[hidden] { display: none; }
+#cameraControls small { color: #b9cddd; line-height: 1.5; }
+body.camera-driving #help { display: none !important; }
+body.camera-driving #height { display: none !important; }
+body.camera-driving #place, body.camera-driving #reset { display: none; }
