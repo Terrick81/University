@@ -58,7 +58,6 @@
         'Ошибка приложения.\n\n' +
         (error?.stack || error?.message || String(error));
     }
-
     window.addEventListener('error', event => {
       if (event.error) showError(event.error);
     });
@@ -67,13 +66,12 @@
     });
 
     try {
-      await import('./src/editor/game-editor.js?game-ui=1');
-      await import('./src/main.js?game-ui=1');
+      // game-editor.js импортируется внутри editor-interaction.js.
+      // Отдельно подключать его здесь второй раз не нужно.
+      await import('./src/editor/editor-interaction.js?v=1');
+      await import('./src/main.js?interaction=1');
       if (document.querySelector('#openLayout').disabled) {
-        throw new Error(
-          'src/main.js не подключил редактор. Нужна версия с Seating, ' +
-          'LayoutEditor и обработчиками кнопок openLayout/openLayoutTablet.'
-        );
+        throw new Error('src/main.js не подключил редактор рассадки.');
       }
     } catch (error) {
       showError(error);
