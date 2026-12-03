@@ -1,0 +1,263 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #101720;
+  color: #edf4fa;
+  font: 14px system-ui, sans-serif;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  padding: 9px 13px;
+  color: #edf4fa;
+  background: #283a4b;
+  border: 1px solid #ffffff25;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #38536a;
+}
+
+#toolbar {
+  position: fixed;
+  inset: 16px 16px auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  padding: 12px;
+  background: #111c28e8;
+  border: 1px solid #ffffff25;
+  border-radius: 15px;
+  backdrop-filter: blur(12px);
+}
+
+#brand {
+  margin-right: auto;
+  letter-spacing: 1px;
+}
+
+#enter {
+  background: #326c5d;
+}
+
+#help {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 30px);
+  padding: 12px 16px;
+  background: #111c28e8;
+  border-radius: 12px;
+  color: #c1d1df;
+  text-align: center;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+#height {
+  position: fixed;
+  top: 95px;
+  left: 20px;
+  padding: 8px 12px;
+  background: #111c28d9;
+  border-radius: 9px;
+  color: #c2d6df;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+#crosshair {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translate(-50%, -50%);
+  background: white;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+#toast {
+  position: fixed;
+  top: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: 85%;
+  padding: 12px 18px;
+  background: #1b3443f2;
+  border-radius: 10px;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+#tablet {
+  position: fixed;
+  inset: 18px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #667e92;
+  border-radius: 16px;
+  box-shadow: 0 0 0 20px #0c131c;
+}
+
+#tablet[hidden],
+#error[hidden] {
+  display: none;
+}
+
+#tabletHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: #172533;
+}
+
+#tabletHeader strong {
+  margin-right: auto;
+}
+
+#count {
+  color: #a2b9ca;
+}
+
+#grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+}
+
+.card {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #456078;
+  border-radius: 10px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #1b2c3c;
+}
+
+.cardHeader strong {
+  margin-right: auto;
+}
+
+.cardHeader span {
+  color: #9adbc3;
+  font-size: 11px;
+}
+
+.cardHeader button {
+  padding: 4px 8px;
+}
+
+/* Прозрачная область над общим WebGL canvas. */
+.preview {
+  position: relative;
+  flex: 1;
+  min-height: 15px;
+  pointer-events: none;
+}
+
+.preview::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #ffffff25;
+}
+
+.settings {
+  display: grid;
+  gap: 5px;
+  padding: 8px 10px;
+  background: #192a39;
+}
+
+.settings label {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 7px;
+  color: #bed0de;
+  font-size: 11px;
+}
+
+input[type="range"] {
+  min-width: 0;
+  width: 100%;
+  accent-color: #9ddbc5;
+}
+
+output {
+  text-align: right;
+}
+
+.empty {
+  align-self: center;
+  justify-self: center;
+  padding: 20px;
+  color: #bfd0de;
+  text-align: center;
+  line-height: 1.8;
+}
+
+#error {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 30px;
+  background: #101720f5;
+}
+
+#error > div {
+  max-width: 620px;
+  padding: 25px;
+  background: #192735;
+  border: 1px solid #ffffff25;
+  border-radius: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}

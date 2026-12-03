@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Концертный зал</title>
+  <link rel="stylesheet" href="./styles.css">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="toolbar">
+    <strong id="brand">CONCERT HALL / CAMERA ROOM</strong>
+
+    <button id="enter">Войти / продолжить</button>
+    <button id="place">Камера · C</button>
+    <button id="openTablet">Планшет · T</button>
+    <button id="reset">Ко входу</button>
+  </div>
+
+  <div id="height">Загрузка…</div>
+  <div id="crosshair"></div>
+  <div id="toast" role="status"></div>
+
+  <div id="help">
+    WASD — движение · Мышь — обзор · Shift — быстрее ·
+    C — камера · T — планшет · Esc — курсор
+  </div>
+
+  <section id="tablet" hidden>
+    <header id="tabletHeader">
+      <strong>ПЛАНШЕТ / LIVE VIEW</strong>
+      <span id="count"></span>
+      <button id="closeTablet">Закрыть · T</button>
+    </header>
+
+    <div id="grid"></div>
+  </section>
+
+  <div id="error" hidden>
+    <div id="errorText"></div>
+  </div>
+
+  <!-- Ошибки загрузки модулей тоже показываются на странице. -->
+  <script type="module">
+    import('./src/main.js').catch(error => {
+      console.error(error);
+
+      document.querySelector('#error').hidden = false;
+
+      document.querySelector('#errorText').textContent =
+        'Не удалось запустить проект.\n\n' +
+        'Проверь структуру папок, интернет и запуск через ' +
+        'http://localhost:8000.\n\n' +
+        'Ошибка:\n' +
+        (error?.message ?? String(error));
+    });
+  </script>
+</body>
+</html>
