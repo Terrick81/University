@@ -6,13 +6,14 @@
   <title>Актовый зал — рассадка</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-      }
-    }
-  </script>
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "./src/editor/seating.js": "./src/editor/seating.js?release=objects-stage-4"
+  }
+}
+</script>
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -51,31 +52,55 @@
   </div>
 
   <script type="module">
-    function showError(error) {
-      console.error(error);
-      document.querySelector('#error').hidden = false;
-      document.querySelector('#errorText').textContent =
-        'Ошибка приложения.\n\n' +
-        (error?.stack || error?.message || String(error));
-    }
-    window.addEventListener('error', event => {
-      if (event.error) showError(event.error);
-    });
-    window.addEventListener('unhandledrejection', event => {
-      showError(event.reason);
-    });
+  function showError(error) {
+    console.error(error);
+    document.querySelector('#error').hidden = false;
+    document.querySelector('#errorText').textContent =
+      'Ошибка приложения.\n\n' +
+      (error?.stack || error?.message || String(error));
+  }
 
-    try {
-      // game-editor.js импортируется внутри editor-interaction.js.
-      // Отдельно подключать его здесь второй раз не нужно.
-      await import('./src/editor/editor-interaction.js?v=1');
-      await import('./src/main.js?interaction=1');
-      if (document.querySelector('#openLayout').disabled) {
-        throw new Error('src/main.js не подключил редактор рассадки.');
-      }
-    } catch (error) {
-      showError(error);
+  window.addEventListener('error', event => {
+    if (event.error) showError(event.error);
+  });
+
+  window.addEventListener('unhandledrejection', event => {
+    showError(event.reason);
+  });
+
+  try {
+    // Единственная цепочка расширений:
+    // objects-stage → editor-interaction → game-editor.
+    // Не подключаем editor-interaction отдельно с ?v=1.
+    await import('./src/editor/objects-stage.js');
+
+    // Создаём приложение только после установки расширений.
+    await import('./src/main.js?release=objects-stage-3');
+
+    const missing = [...document.querySelectorAll('#layoutEditor button')];
+    const hasDivider = missing.some(button =>
+      button.textContent.includes('Ширма')
+    );
+    const hasScreen = missing.some(button =>
+      button.textContent.includes('Экран')
+    );
+    const hasPerson = missing.some(button =>
+      button.textContent.includes('Стоящий человек')
+    );
+
+    if (!hasDivider || !hasScreen || !hasPerson) {
+      throw new Error(
+        'Расширение объектов не установлено: ' +
+        'в каталоге отсутствует ширма, экран или человек.'
+      );
     }
-  </script>
+
+    if (document.querySelector('#openLayout').disabled) {
+      throw new Error('Приложение не подключило редактор рассадки.');
+    }
+  } catch (error) {
+    showError(error);
+  }
+</script>
 </body>
 </html>
