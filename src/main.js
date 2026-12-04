@@ -11,6 +11,7 @@ import { Tablet, addOptics } from './ui/tablet.js';
 import { LayoutStorage } from './storage/layout-storage.js?layout-fix=4';
 import { Seating } from './editor/seating.js';
 import { LayoutEditor } from './editor/layout-editor.js';
+import { installChairInteraction } from './player/chair-interaction.js';
 
 function required(selector) {
   const element = document.querySelector(selector);
@@ -49,6 +50,14 @@ const storage = new LayoutStorage(
 const state = { mode: 'walk', cameraId: null };
 const arrows = new Set();
 let tabletFrameTime = -Infinity;
+
+const chairInteraction = installChairInteraction({
+  player,
+  seating,
+  input,
+  state,
+  notify: message => hud.notify(message)
+});
 
 const panel = document.createElement('section');
 panel.id = 'cameraControls';
@@ -89,6 +98,7 @@ function refreshUI() {
 }
 
 function showTablet(open) {
+  if (!chairInteraction.stand()) return;  
   if (editor.active) editor.close();
 
   storage.flush();
@@ -104,6 +114,7 @@ function showTablet(open) {
 }
 
 function openEditor() {
+  if (!chairInteraction.stand()) return;
   if (editor.active) return;
 
   const source = state.mode === 'camera'
