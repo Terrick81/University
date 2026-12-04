@@ -49,10 +49,10 @@ export function installChairInteraction({
     return result;
   };
 
-  function targetChair() {
+   function targetChair() {
     const pose = player.getPose();
     let target = null;
-    let bestDistance = 1.65;
+    let bestScore = Infinity;
 
     for (const item of seating.records) {
       if (!isChair(item)) continue;
@@ -61,26 +61,31 @@ export function installChairInteraction({
       const dx = item.x - pose.x;
       const dz = item.z - pose.z;
       const distance = Math.hypot(dx, dz);
-      if (distance < 0.05 || distance >= bestDistance) continue;
 
-      // Предлагаем стул перед игроком, а не за его спиной.
+      if (distance < 0.05 || distance > 1.8) continue;
+
       const facing = (
-        -Math.sin(pose.yaw) * dx - Math.cos(pose.yaw) * dz
+        -Math.sin(pose.yaw) * dx -
+        Math.cos(pose.yaw) * dz
       ) / distance;
-      if (facing < 0.6) continue;
 
-      // Проверяем подход, не позволяя садиться сквозь стену.
-      const reach = Math.max(0, distance - 0.7);
+      // Рядом со стулом не требуется точно целиться в его центр.
+      if (facing < 0.15) continue;
+
+      // Узкий луч доступности до края стула.
+      // Не требуем свободного прохода полным телом игрока.
+      const reach = Math.max(0, distance - 0.42);
+      const steps = Math.max(1, Math.ceil(reach / 0.04));
       let accessible = true;
-      const steps = Math.max(1, Math.ceil(reach / 0.1));
-      for (let i = 1; i <= steps; i++) {
+
+      for (let i = 0; i <= steps; i++) {
         const t = reach * i / steps / distance;
         if (!player.navigation.bodyIsFree({
           x: pose.x + dx * t,
           z: pose.z + dz * t,
-          radius: player.settings.radius,
-          floorY: pose.feetY,
-          height: player.settings.bodyHeight
+          radius: 0.025,
+          floorY: item.y + 0.50,
+          height: 0.25
         })) {
           accessible = false;
           break;
@@ -88,8 +93,11 @@ export function installChairInteraction({
       }
       if (!accessible) continue;
 
-      target = item;
-      bestDistance = distance;
+      const score = distance + (1 - facing) * 0.7;
+      if (score < bestScore) {
+        target = item;
+        bestScore = score;
+      }
     }
     return target;
   }
@@ -211,7 +219,7 @@ export function installChairInteraction({
       originalUpdate.call(this, dt, controls, active);
     }
 
-    hint.hidden = !(active && state.mode === 'walk');
+    hint.hidden = state.mode !== 'walk';
     if (!hint.hidden) {
       if (occupiedId) hint.textContent = 'E — встать';
       else {
@@ -222,19 +230,26 @@ export function installChairInteraction({
     }
   };
 
-  document.addEventListener('keydown', event => {
+    document.addEventListener('keydown', event => {
     if (event.code !== 'KeyE' || event.repeat) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (state.mode !== 'walk' || !input.locked) return;
+    if (state.mode !== 'walk') return;
     if (event.target instanceof Element && event.target.closest(
-      'input, textarea, select, [contenteditable]'
+      'input, textarea, select, [contenteditable="true"]'
     )) return;
 
     event.preventDefault();
-    if (occupiedId) stand();
-    else {
-      const target = targetChair();
-      if (target) sit(target);
+
+    if (occupiedId) {
+      stand();
+      return;
+    }
+
+    const target = targetChair();
+    if (target) {
+      sit(target);
+    } else {
+      notify('Подойди ближе к стулу и повернись в его сторону.');
     }
   });
 

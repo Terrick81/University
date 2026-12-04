@@ -3,8 +3,36 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Registry: later types can supply their own geometry, height and footprint.
 export const OBJECT_TYPES = Object.freeze({
-  chair: { title: 'Обычный стул', radius: 0.34, height: 0.96, customizable: false },
-  namedChair: { title: 'Стул с подписью', radius: 0.34, height: 0.96, customizable: true }
+  chair: {
+    title: 'Стул',
+    radius: 0.34,
+    height: 0.89,
+    customizable: false
+  },
+  namedChair: {
+    title: 'Стул с подписью',
+    radius: 0.34,
+    height: 0.89,
+    customizable: true
+  },
+  divider: {
+    title: 'Ширма · 146 × 190 см',
+    radius: Math.hypot(0.73, 0.30),
+    height: 1.90,
+    customizable: false
+  },
+  screen: {
+    title: 'Экран · 242 × 138 см',
+    radius: Math.hypot(1.25, 0.40),
+    height: 2.12,
+    customizable: false
+  },
+  person: {
+    title: 'Стоящий человек',
+    radius: 0.32,
+    height: 1.80,
+    customizable: false
+  }
 });
 export const MAX_CHAIRS = 1500;
 function part(w, h, d, x, y, z) {

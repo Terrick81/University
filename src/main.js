@@ -12,6 +12,7 @@ import { LayoutStorage } from './storage/layout-storage.js?layout-fix=4';
 import { Seating } from './editor/seating.js';
 import { LayoutEditor } from './editor/layout-editor.js';
 import { installChairInteraction } from './player/chair-interaction.js';
+import './editor/objects-stage.js';
 
 function required(selector) {
   const element = document.querySelector(selector);
