@@ -213,7 +213,7 @@ export function installChairInteraction({
           s.maxPitch
         );
       }
-      this.visualEyeY = chair.y + 1.18;
+      this.visualEyeY = chair.y + 1.34;
       this.syncCamera();
     } else {
       originalUpdate.call(this, dt, controls, active);
